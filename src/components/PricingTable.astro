@@ -8,7 +8,23 @@ import {
   planNames,
   yearlySaving,
   formatSaving,
+  paymentLinks,
 } from '../data/pricing';
+
+interface Props {
+  /**
+   * Buttons go to Stripe checkout instead of the waiting list, and only plans
+   * on sale are shown. Used by the hidden plan picker that Bigby.drive sends
+   * signed in users to.
+   */
+  checkout?: boolean;
+}
+
+const { checkout = false } = Astro.props;
+
+// Where checkout buttons go until the script finds the signed in email. Drive
+// sends people back here with it once they have signed in.
+const signInUrl = 'https://drive.bigby.cloud/oauth2/start?rd=/';
 
 // The billing switch is a two-state control: off is monthly, on is annual.
 const ANNUAL = 0;
@@ -48,6 +64,8 @@ const views = tiers.map((tier) =>
     groups: formatPrice(tier.groups[period.key]),
     topUp: formatPrice(topUp[period.key]),
     caption: period.caption,
+    officeLink: paymentLinks.office[tiers.indexOf(tier)][period.key],
+    filesLink: paymentLinks.files[tiers.indexOf(tier)][period.key],
     saving: period.saving(formatSaving(yearlySaving(tier.office))),
   })),
 );
@@ -168,7 +186,13 @@ const periodLabelClasses = (i: number) =>
               <div><span class="fs-3" data-field="office-price">{defaultView.office}</span><span class="text-white-50">/month</span></div>
               <div class="small text-white-50" data-field="office-caption">{defaultView.caption}</div>
             </div>
-            <a class="btn btn-light" href="/waiting-list/">Join the waiting list</a>
+            {
+              checkout ? (
+                <a class="btn btn-light bgb-buy" data-plan="office" href={signInUrl}>Choose Office</a>
+              ) : (
+                <a class="btn btn-light" href="/waiting-list/">Join the waiting list</a>
+              )
+            }
           </div>
         </div>
       </div>
@@ -202,11 +226,18 @@ const periodLabelClasses = (i: number) =>
             <div class="small text-body-secondary" data-field="files-size">{defaultView.size}</div>
             <div><span class="fs-4" data-field="files-price">{defaultView.files}</span><span class="text-body-secondary">/month</span></div>
             <div class="small text-body-secondary mb-3" data-field="files-caption">{defaultView.caption}</div>
-            <a class="btn btn-outline-primary w-100" href="/waiting-list/">Join the waiting list</a>
+            {
+              checkout ? (
+                <a class="btn btn-outline-primary w-100 bgb-buy" data-plan="files" href={signInUrl}>Choose Just Files</a>
+              ) : (
+                <a class="btn btn-outline-primary w-100" href="/waiting-list/">Join the waiting list</a>
+              )
+            }
           </div>
         </div>
       </div>
 
+      {!checkout && (
       <div class="card">
         <div class="card-body d-flex flex-column">
           <span class="badge text-bg-light border align-self-start mb-2">Min 3 &middot; Billed together</span>
@@ -226,13 +257,16 @@ const periodLabelClasses = (i: number) =>
           </div>
         </div>
       </div>
+      )}
     </div>
   </div>
 
+  {!checkout && (
   <div class="alert alert-light border mt-4">
     <strong>Need more room?</strong> Add 100 GB per person for <strong><span data-field="topup-price">{defaultView.topUp}</span>/month</strong>. Available on any plan, no
     tier change needed.
   </div>
+  )}
 
   {/*
     The cards above show one price at a time, which means anything reading the
@@ -240,6 +274,7 @@ const periodLabelClasses = (i: number) =>
     This table lists every price in the page source instead, so search engines
     and AI assistants can quote the full range without running our JavaScript.
   */}
+  {!checkout && (
   <details class="mt-4">
     <summary class="fw-medium">See every plan and price in one table</summary>
     <div class="table-responsive mt-3">
@@ -279,21 +314,31 @@ const periodLabelClasses = (i: number) =>
       </table>
     </div>
   </details>
+  )}
 </div>
 
-<script define:vars={{ views, defaultTier, defaultPeriod, ANNUAL, MONTHLY }}>
+<script define:vars={{ views, defaultTier, defaultPeriod, ANNUAL, MONTHLY, checkout, signInUrl }}>
   const tierButtons = document.querySelectorAll('.bgb-tier-btn');
   const periodSwitch = document.getElementById('bgb-period-switch');
   const periodBadge = document.getElementById('bgb-period-badge');
   const periodLabels = document.querySelectorAll('.bgb-period-label');
   const field = (name) => document.querySelector(`[data-field="${name}"]`);
-  const plans = ['office', 'files', 'groups'];
+  // Checkout hides Groups, so only the plans on the page are updated.
+  const plans = checkout ? ['office', 'files'] : ['office', 'files', 'groups'];
   const fields = Object.fromEntries(
     plans.map((plan) => [
       plan,
       { size: field(`${plan}-size`), price: field(`${plan}-price`), caption: field(`${plan}-caption`) },
     ]),
   );
+  const buyButtons = document.querySelectorAll('.bgb-buy');
+
+  // Bigby.drive passes the signed in email in the URL fragment, which never
+  // reaches our server logs. Stripe locks it at checkout, so the subscription
+  // matches the account. Without one, the buttons stay on sign in.
+  const email = new URLSearchParams(location.hash.slice(1)).get('email');
+  const checkoutUrl = (link) =>
+    email ? `${link}?${new URLSearchParams({ locked_prefilled_email: email })}` : signInUrl;
   const topUpPrice = field('topup-price');
   const officeSaving = field('office-saving');
 
@@ -330,8 +375,14 @@ const periodLabelClasses = (i: number) =>
       fields[plan].caption.textContent = view.caption;
     });
 
-    topUpPrice.textContent = view.topUp;
     officeSaving.textContent = view.saving;
+    if (checkout) {
+      buyButtons.forEach((btn) => {
+        btn.href = checkoutUrl(view[`${btn.dataset.plan}Link`]);
+      });
+    } else {
+      topUpPrice.textContent = view.topUp;
+    }
   }
 
   tierButtons.forEach((btn) =>
@@ -356,4 +407,7 @@ const periodLabelClasses = (i: number) =>
       render();
     }),
   );
+
+  // Sets the checkout links with the email straight away, not on first click.
+  render();
 </script>
