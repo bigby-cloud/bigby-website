@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import DriveHeader from '../components/DriveHeader.astro';
+import Footer from '../components/Footer.astro';
+import PricingTable from '../components/PricingTable.astro';
+
+// Hidden page: Bigby.drive sends signed in users here when they have no active
+// subscription, with their email in the URL fragment for Stripe to lock.
+---
+
+<Base
+  title="Choose your plan | Bigby.cloud"
+  description="Pick a Bigby.drive plan to start using your account."
+  noindex={true}
+>
+  <DriveHeader />
+  <main>
+    <section class="py-5">
+      <div class="container">
+        <h1 class="mb-3">Choose your plan</h1>
+        <p class="lead mb-4">Your account is ready. Pick a plan and you'll be back in Bigby.drive as soon as you've paid.</p>
+        <PricingTable checkout />
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Base>

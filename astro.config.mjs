@@ -11,6 +11,7 @@ const noindexPaths = [
   '/waiting-list/thanks/',
   '/alpha-signup/',
   '/alpha-signup/thanks/',
+  '/choose-a-plan/',
   '/404/'
 ];
 
