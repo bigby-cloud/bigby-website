@@ -1,0 +1,48 @@
+---
+// Bigby.drive's header, for pages people reach from inside Drive. Mirrors
+// web-app/template.html in bigby-drive-alpha-01.
+import 'bootstrap-icons/font/bootstrap-icons.css';
+---
+
+<header class="container-fluid py-3 d-flex align-items-center justify-content-between">
+  <a href="https://drive.bigby.cloud/" class="text-decoration-none">
+    <span class="site-title"><span class="logo-name">Bigby</span><span class="logo-prod">drive</span></span>
+  </a>
+  <div class="d-flex gap-2">
+    <a href="mailto:support@bigby.cloud" class="btn"><i class="bi bi-question-circle"></i> <span class="d-none d-md-inline">Support</span></a>
+    <div class="dropdown">
+      <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-label="Account menu"><i class="bi bi-person"></i></button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><span class="dropdown-item-text text-body-secondary" id="drive-user-email"></span></li>
+        <li><hr class="dropdown-divider" /></li>
+        <li><a class="dropdown-item" href="https://drive.bigby.cloud/account" target="_blank" rel="noopener noreferrer"><i class="bi bi-person-gear"></i> My Account</a></li>
+        <li><a class="dropdown-item" href="https://drive.bigby.cloud/sign_out"><i class="bi bi-box-arrow-right"></i> Sign Out</a></li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<script>
+  // Drive passes the signed in email in the URL fragment.
+  const email = new URLSearchParams(location.hash.slice(1)).get('email');
+  document.getElementById('drive-user-email')!.textContent = email ?? '';
+</script>
+
+<style>
+  /* Drive's wordmark, from web-app/static/css/style.css. */
+  .site-title {
+    font-size: 2rem;
+  }
+  .logo-name {
+    font-family: 'Fredoka', system-ui;
+    color: var(--bs-primary);
+  }
+  .logo-prod {
+    font-family: 'Doto', system-ui;
+    font-weight: bold;
+    color: #313131;
+    position: relative;
+    top: 0.3em;
+    font-size: 0.7em;
+  }
+</style>

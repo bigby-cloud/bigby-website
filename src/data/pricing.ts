@@ -53,6 +53,42 @@ export const topUp = {
 
 export type PlanKey = 'files' | 'office' | 'groups';
 
+/**
+ * Stripe Payment Links for the plans on sale, used by the hidden plan picker
+ * that Bigby.drive sends people to. Sizes follow the order of `tiers`. These
+ * are the live links: each takes real payments.
+ */
+export const paymentLinks: Record<'files' | 'office', { annual: string; monthly: string }[]> = {
+  files: [
+    {
+      annual: 'https://buy.stripe.com/6oU3cv9ci5eAemC2mM4ow01',
+      monthly: 'https://buy.stripe.com/fZu8wP4W20YkfqGd1q4ow00',
+    },
+    {
+      annual: 'https://buy.stripe.com/5kQaEXfAGfTe7Yed1q4ow03',
+      monthly: 'https://buy.stripe.com/aFa14n3RYcH23HY0eE4ow02',
+    },
+    {
+      annual: 'https://buy.stripe.com/cNi7sL0FMcH2fqG1iI4ow05',
+      monthly: 'https://buy.stripe.com/9B64gz2NU0Yk7Ye0eE4ow04',
+    },
+  ],
+  office: [
+    {
+      annual: 'https://buy.stripe.com/bJe14ngEK8qMdiy6D24ow07',
+      monthly: 'https://buy.stripe.com/4gM00jfAG0Ykceu1iI4ow06',
+    },
+    {
+      annual: 'https://buy.stripe.com/28E8wPbkq7mI2DU1iI4ow09',
+      monthly: 'https://buy.stripe.com/eVqfZh4W29uQ1zQ0eE4ow08',
+    },
+    {
+      annual: 'https://buy.stripe.com/9B69ATbkq0Yk0vM5yY4ow0b',
+      monthly: 'https://buy.stripe.com/cNi14nbkqdL6ceubXm4ow0a',
+    },
+  ],
+};
+
 export const planNames: Record<PlanKey, string> = {
   files: 'Just Files',
   office: 'Office',
