@@ -5,9 +5,9 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import TwoColumnIntro from '../components/TwoColumnIntro.astro';
 import LinkListGrid from '../components/LinkListGrid.astro';
-import chalkCliffs from '../assets/images/heather-wang-UrgsGl7iBsk-unsplash-1.jpg';
-import deskCoffee from '../assets/images/ian-dooley-DJ7bWa-Gwks-unsplash.jpg';
-import triMonitorDesk from '../assets/images/max-duzij-qAjJk-un3BI-unsplash.jpg';
+import ukMap from '../assets/images/uk-map-dots.svg';
+import driveScreenshot from '../assets/images/bigby-drive-screenshot.png';
+import githubScreenshot from '../assets/images/bigby-github-screenshot.png';
 ---
 
 <Base
@@ -33,8 +33,8 @@ import triMonitorDesk from '../assets/images/max-duzij-qAjJk-un3BI-unsplash.jpg'
         "If you're fed up with multi-national Big Tech eating up your personal data to sell to advertisers, spending millions pushing AI services you never asked for, and hiding behind anti-consumer contracts and tax havens, well, we are too.",
         "So we've built Bigby.cloud, a transparent, ethically driven alternative for your files, documents, and office suite. Fully UK-based for data sovereignty and accountability, and always open source first.",
       ]}
-      image={chalkCliffs}
-      imageAlt="The Seven Sisters chalk cliffs on the Sussex coast"
+      image={ukMap}
+      imageAlt="Map of the United Kingdom"
     />
     <div class="container">
       <a class="btn btn-outline-primary" href="/compare/">See how Bigby compares to Big Tech</a>
@@ -43,12 +43,12 @@ import triMonitorDesk from '../assets/images/max-duzij-qAjJk-un3BI-unsplash.jpg'
     <section class="py-5">
       <div class="container">
         <h2 class="mb-4">Our Products &amp; Services</h2>
-        <div class="row g-4">
+        <div class="row g-5">
           <div class="col-md-6">
             <Image
-              src={deskCoffee}
-              alt="Desk with a laptop, notebook and coffee"
-              class="img-fluid rounded mb-3"
+              src={driveScreenshot}
+              alt="Bigby.drive in the browser, showing a Family space with folders and documents"
+              class="img-fluid rounded border mb-3"
               loading="lazy"
               width={800}
             />
@@ -61,9 +61,9 @@ import triMonitorDesk from '../assets/images/max-duzij-qAjJk-un3BI-unsplash.jpg'
           </div>
           <div class="col-md-6">
             <Image
-              src={triMonitorDesk}
-              alt="Developer working at a desk with three monitors"
-              class="img-fluid rounded mb-3"
+              src={githubScreenshot}
+              alt="The Bigby.cloud organisation page on GitHub"
+              class="img-fluid rounded border mb-3"
               loading="lazy"
               width={800}
             />
